@@ -8,17 +8,26 @@ import (
 )
 
 func ReadMisc(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-	bytes, err := p.rb.Peek(1)
-	if len(bytes) == 0 && err == io.EOF {
-		return false
-	}
-	content := string(bytes)
+	miscFound := false
 
-	switch {
-	case content == StartElement:
-		return p.parserDelegate.ReadComment(ctx, tokChan, errorChan)
-	case isSpace(content[0]):
-		return p.parserDelegate.ReadWhiteSpace(ctx, tokChan, errorChan)
+LOOP:
+	for {
+		bytes, err := p.rb.Peek(1)
+		if len(bytes) == 0 && err == io.EOF {
+			break
+		}
+		content := string(bytes)
+		switch {
+		case content == StartElement:
+			commentFound := p.parserDelegate.ReadComment(ctx, tokChan, errorChan)
+			miscFound = miscFound || commentFound
+		case isSpace(content[0]):
+			whiteSpaceFound := p.parserDelegate.ReadWhiteSpace(ctx, tokChan, errorChan)
+			miscFound = miscFound || whiteSpaceFound
+		default:
+			break LOOP
+		}
 	}
-	return false
+
+	return miscFound
 }

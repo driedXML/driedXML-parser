@@ -19,11 +19,11 @@ func ReadDocument(p *Parser, ctx context.Context, tokChan chan<- api.Token, erro
 	found := false
 
 	for {
-		iterationResult := p.parserDelegate.ReadMisc(ctx, tokChan, errorChan)
+		p.parserDelegate.ReadMisc(ctx, tokChan, errorChan)
 
 		if content, err := p.rb.Peek(1); err == io.EOF {
 			break
-		} else if !iterationResult {
+		} else {
 			select {
 			case <-ctx.Done():
 				return false
@@ -36,8 +36,6 @@ func ReadDocument(p *Parser, ctx context.Context, tokChan chan<- api.Token, erro
 				return found
 			}
 		}
-
-		found = found || iterationResult
 	}
 	return found
 }
