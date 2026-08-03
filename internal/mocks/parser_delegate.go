@@ -9,7 +9,6 @@ import (
 	reflect "reflect"
 
 	api "github.com/driedxml/parser/api"
-	internal "github.com/driedxml/parser/internal"
 	gomock "github.com/golang/mock/gomock"
 )
 
@@ -37,49 +36,71 @@ func (m *MockParserDelegate) EXPECT() *MockParserDelegateMockRecorder {
 }
 
 // ReadComment mocks base method.
-func (m *MockParserDelegate) ReadComment(arg0 *internal.Parser, arg1 context.Context, arg2 chan<- api.Token, arg3 chan<- error) {
+func (m *MockParserDelegate) ReadComment(arg0 context.Context, arg1 chan<- api.Token, arg2 chan<- error) bool {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ReadComment", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "ReadComment", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	return ret0
 }
 
 // ReadComment indicates an expected call of ReadComment.
-func (mr *MockParserDelegateMockRecorder) ReadComment(arg0, arg1, arg2, arg3 interface{}) *gomock.Call {
+func (mr *MockParserDelegateMockRecorder) ReadComment(arg0, arg1, arg2 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadComment", reflect.TypeOf((*MockParserDelegate)(nil).ReadComment), arg0, arg1, arg2, arg3)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadComment", reflect.TypeOf((*MockParserDelegate)(nil).ReadComment), arg0, arg1, arg2)
 }
 
 // ReadDocument mocks base method.
-func (m *MockParserDelegate) ReadDocument(arg0 *internal.Parser, arg1 context.Context, arg2 chan<- api.Token, arg3 chan<- error) {
+func (m *MockParserDelegate) ReadDocument(arg0 context.Context, arg1 chan<- api.Token, arg2 chan<- error) bool {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ReadDocument", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "ReadDocument", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	return ret0
 }
 
 // ReadDocument indicates an expected call of ReadDocument.
-func (mr *MockParserDelegateMockRecorder) ReadDocument(arg0, arg1, arg2, arg3 interface{}) *gomock.Call {
+func (mr *MockParserDelegateMockRecorder) ReadDocument(arg0, arg1, arg2 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadDocument", reflect.TypeOf((*MockParserDelegate)(nil).ReadDocument), arg0, arg1, arg2, arg3)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadDocument", reflect.TypeOf((*MockParserDelegate)(nil).ReadDocument), arg0, arg1, arg2)
+}
+
+// ReadMisc mocks base method.
+func (m *MockParserDelegate) ReadMisc(arg0 context.Context, arg1 chan<- api.Token, arg2 chan<- error) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ReadMisc", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// ReadMisc indicates an expected call of ReadMisc.
+func (mr *MockParserDelegateMockRecorder) ReadMisc(arg0, arg1, arg2 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadMisc", reflect.TypeOf((*MockParserDelegate)(nil).ReadMisc), arg0, arg1, arg2)
 }
 
 // ReadProlog mocks base method.
-func (m *MockParserDelegate) ReadProlog(arg0 *internal.Parser, arg1 context.Context, arg2 chan<- api.Token, arg3 chan<- error) {
+func (m *MockParserDelegate) ReadProlog(arg0 context.Context, arg1 chan<- api.Token, arg2 chan<- error) bool {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ReadProlog", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "ReadProlog", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	return ret0
 }
 
 // ReadProlog indicates an expected call of ReadProlog.
-func (mr *MockParserDelegateMockRecorder) ReadProlog(arg0, arg1, arg2, arg3 interface{}) *gomock.Call {
+func (mr *MockParserDelegateMockRecorder) ReadProlog(arg0, arg1, arg2 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadProlog", reflect.TypeOf((*MockParserDelegate)(nil).ReadProlog), arg0, arg1, arg2, arg3)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadProlog", reflect.TypeOf((*MockParserDelegate)(nil).ReadProlog), arg0, arg1, arg2)
 }
 
 // ReadWhiteSpace mocks base method.
-func (m *MockParserDelegate) ReadWhiteSpace(arg0 *internal.Parser, arg1 context.Context, arg2 chan<- api.Token, arg3 chan<- error) {
+func (m *MockParserDelegate) ReadWhiteSpace(arg0 context.Context, arg1 chan<- api.Token, arg2 chan<- error) bool {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ReadWhiteSpace", arg0, arg1, arg2, arg3)
+	ret := m.ctrl.Call(m, "ReadWhiteSpace", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	return ret0
 }
 
 // ReadWhiteSpace indicates an expected call of ReadWhiteSpace.
-func (mr *MockParserDelegateMockRecorder) ReadWhiteSpace(arg0, arg1, arg2, arg3 interface{}) *gomock.Call {
+func (mr *MockParserDelegateMockRecorder) ReadWhiteSpace(arg0, arg1, arg2 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadWhiteSpace", reflect.TypeOf((*MockParserDelegate)(nil).ReadWhiteSpace), arg0, arg1, arg2, arg3)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadWhiteSpace", reflect.TypeOf((*MockParserDelegate)(nil).ReadWhiteSpace), arg0, arg1, arg2)
 }

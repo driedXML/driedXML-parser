@@ -35,7 +35,8 @@ func TestReadDocumentFn(t *testing.T) {
 
 	t.Run("ctx is not cancelled", func(t *testing.T) {
 		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		mockParserDelegate.EXPECT().ReadProlog(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(1)
+		mockParserDelegate.EXPECT().ReadProlog(gomock.Any(), gomock.Any(), gomock.Any()).Times(1)
+		mockParserDelegate.EXPECT().ReadMisc(gomock.Any(), gomock.Any(), gomock.Any()).Return(false).Times(1)
 
 		parser := internal.NewParserDelegate(strings.NewReader(""), mockParserDelegate)
 

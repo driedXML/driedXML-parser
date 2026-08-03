@@ -11,14 +11,22 @@ import (
 )
 
 func NewParser(r io.Reader) *Parser {
-	return NewParserDelegate(r, createDelegate())
+	parser := createParser(r)
+	parserDelegate := createDelegate(parser)
+	parser.parserDelegate = parserDelegate
+	return parser
 }
 
 func NewParserDelegate(r io.Reader, parserDelegate ParserDelegate) *Parser {
+	parser := createParser(r)
+	parser.parserDelegate = parserDelegate
+	return parser
+}
+
+func createParser(r io.Reader) *Parser {
 	parser := &Parser{
-		parserDelegate: parserDelegate,
-		pos:            1,
-		line:           1,
+		pos:  1,
+		line: 1,
 	}
 	if rb, ok := r.(*bufio.Reader); ok {
 		parser.rb = rb
@@ -28,7 +36,7 @@ func NewParserDelegate(r io.Reader, parserDelegate ParserDelegate) *Parser {
 	return parser
 }
 
-type ProcessingFn func(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error)
+type ProcessingFn func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool
 
 type Parser struct {
 	rb             *bufio.Reader
@@ -40,7 +48,7 @@ type Parser struct {
 }
 
 func (p *Parser) Run(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) {
-	p.parserDelegate.ReadDocument(p, ctx, tokChan, errorChan)
+	p.parserDelegate.ReadDocument(ctx, tokChan, errorChan)
 }
 
 func (p *Parser) PushNS(attributes []api.NSAttribute) {

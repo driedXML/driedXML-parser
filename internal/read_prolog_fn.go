@@ -6,13 +6,14 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadProlog(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) {
+func ReadProlog(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
 	select {
 	case <-ctx.Done():
-		return
+		return false
 	default:
 	}
 
+	found := false
 	bytes, _ := p.rb.Peek(DriedXMLDeclLength)
 	if DriedXMLDecl == string(bytes) {
 		_, _ = p.rb.Discard(DriedXMLDeclLength)
@@ -26,8 +27,10 @@ func ReadProlog(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorC
 		p.pos += DriedXMLDeclLength
 		select {
 		case <-ctx.Done():
-			return
+			return false
 		case tokChan <- token:
+			found = true
 		}
 	}
+	return found
 }
