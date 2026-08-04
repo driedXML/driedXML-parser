@@ -51,6 +51,18 @@ func (p *Parser) Run(ctx context.Context, tokChan chan<- api.Token, errorChan ch
 	p.parserDelegate.ReadDocument(ctx, tokChan, errorChan)
 }
 
+func (p *Parser) acceptSymbols(r []byte) {
+	_, _ = p.rb.Discard(len(r))
+	for pos := 0; pos < len(r); pos++ {
+		if r[pos] == 0x0a {
+			p.pos = 1
+			p.line++
+		} else {
+			p.pos++
+		}
+	}
+}
+
 func (p *Parser) PushNS(attributes []api.NSAttribute) {
 	var prefixes []string
 	for _, attr := range attributes {

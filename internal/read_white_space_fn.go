@@ -34,13 +34,7 @@ func ReadWhiteSpace(p *Parser, ctx context.Context, tokChan chan<- api.Token, er
 			}
 
 			stringBld.WriteByte(r[0])
-			_, _ = p.rb.Discard(1)
-			if r[0] == '\n' {
-				p.pos = 1
-				p.line++
-			} else {
-				p.pos++
-			}
+			p.acceptSymbols(r)
 		}
 
 		if counter != 0 {

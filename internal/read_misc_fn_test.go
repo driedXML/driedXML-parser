@@ -108,11 +108,13 @@ func TestReadMiscFn(t *testing.T) {
 
 	t.Run("commentReadFn invoked 2", func(t *testing.T) {
 		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		value := "<!--comment-asdas--c-->"
+		value := "<!--comment-aasdasd sdas--c-->"
 
-		parser := internal.NewParserDelegate(strings.NewReader(value+value), mockParserDelegate)
+		repeatCount := 2
 
-		tokChan := make(chan api.Token, 2)
+		parser := internal.NewParserDelegate(strings.NewReader(strings.Repeat(value, repeatCount)), mockParserDelegate)
+
+		tokChan := make(chan api.Token, repeatCount)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
@@ -120,27 +122,18 @@ func TestReadMiscFn(t *testing.T) {
 		mockParserDelegate.EXPECT().ReadComment(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
 			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
 				return internal.ReadComment(parser, ctx, tokChan, errorChan)
-			}).Times(2)
+			}).Times(repeatCount)
 
-		var result bool
+		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
 
-		result = internal.ReadMisc(parser, ctx, tokChan, errorChan)
-
-		tok := <-tokChan
-
-		ws, ok := tok.(api.Comment)
-		require.Truef(t, ok, "expected Comment, got %T", tok)
-		require.Equalf(t, value, ws.Value, "unexpected comment value")
-		require.Equalf(t, ws.Column, 1, "unexpected column value")
-		require.Equalf(t, ws.Line, 1, "unexpected line value")
-
-		tok = <-tokChan
-
-		ws, ok = tok.(api.Comment)
-		require.Truef(t, ok, "expected Comment, got %T", tok)
-		require.Equalf(t, value, ws.Value, "unexpected comment value")
-		require.Equalf(t, ws.Column, 24, "unexpected column value")
-		require.Equalf(t, ws.Line, 1, "unexpected line value")
+		for i := 0; i < repeatCount; i++ {
+			tok := <-tokChan
+			ws, ok := tok.(api.Comment)
+			require.Truef(t, ok, "expected Comment, got %T", tok)
+			require.Equalf(t, value, ws.Value, "unexpected comment value")
+			require.Equalf(t, ws.Column, 1+i*len(value), "unexpected column value")
+			require.Equalf(t, ws.Line, 1, "unexpected line value")
+		}
 
 		require.True(t, result)
 		require.Empty(t, errorChan)
