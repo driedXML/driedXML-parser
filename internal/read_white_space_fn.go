@@ -60,7 +60,3 @@ func ReadWhiteSpace(p *Parser, ctx context.Context, tokChan chan<- api.Token, er
 		}
 	}
 }
-
-func isSpace(r byte) bool {
-	return r == 0x09 || r == 0x20 || r == 0x0a || r == 0x0d
-}

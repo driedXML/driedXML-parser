@@ -1,0 +1,15 @@
+package internal
+
+import "unicode"
+
+func isSpace(r byte) bool {
+	return r == 0x09 || r == 0x20 || r == 0x0a || r == 0x0d
+}
+
+func isNameStartChar(r rune) bool {
+	return unicode.IsLetter(r)
+}
+
+func isNameChar(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || r == '.' || r == '-'
+}
