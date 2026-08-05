@@ -31,7 +31,7 @@ func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.
 
 	elementContent := createStartElementContent(elementStartPos)
 
-	if elementName, err := ReadElementName(p); err != nil {
+	if elementName, err := readElementName(p); err != nil {
 		select {
 		case <-ctx.Done():
 		case errorChan <- err:
@@ -39,6 +39,33 @@ func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.
 		return false
 	} else {
 		elementContent.elementName = elementName
+	}
+
+	pos := api.Position{
+		Line:   p.line,
+		Column: p.pos,
+	}
+	if ok, err := readSpace(p); err != nil {
+		nextRune, _ := p.readRune()
+
+		select {
+		case <-ctx.Done():
+			return false
+		case errorChan <- fmt.Errorf("%w %s at position %v", ErrUnexpectedSymbol,
+			fmt.Sprintf(" expecting WhiteSpace found %s ", string(nextRune)),
+			pos):
+		}
+	} else {
+		if !ok {
+			r, _ := p.readRune()
+			select {
+			case <-ctx.Done():
+				return false
+			case errorChan <- fmt.Errorf("%w %s at position %v", ErrUnexpectedSymbol,
+				fmt.Sprintf(" expecting WhiteSpace found %s ", string(r)),
+				pos):
+			}
+		}
 	}
 
 	token := elementContent.build()
@@ -51,7 +78,7 @@ func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.
 	return true
 }
 
-func ReadElementName(p *Parser) (api.ElementName, error) {
+func readElementName(p *Parser) (api.ElementName, error) {
 	pos := api.Position{
 		Line:   p.line,
 		Column: p.pos,
@@ -85,6 +112,34 @@ func ReadElementName(p *Parser) (api.ElementName, error) {
 		Prefix:    prefix,
 		LocalPart: localPart,
 	}, nil
+}
+
+func readSpace(p *Parser) (bool, error) {
+	var found bool
+	for {
+		if r, err := p.readRune(); err != nil {
+			pos := api.Position{
+				Line:   p.line,
+				Column: p.pos,
+			}
+			if err == io.EOF {
+				return false, fmt.Errorf("%w at position %v", ErrEOFParsing,
+					pos)
+			}
+
+			return false, fmt.Errorf("%w '%s' at position %v", ErrReading,
+				err.Error(),
+				pos)
+		} else {
+			if isRuneSpace(r) {
+				found = true
+				continue
+			}
+			p.unreadRune(r)
+			break
+		}
+	}
+	return found, nil
 }
 
 func readName(pos api.Position, p *Parser) (string, error) {

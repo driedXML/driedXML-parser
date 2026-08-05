@@ -33,7 +33,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 	t.Run("element name is read", func(t *testing.T) {
 		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab="), mockParserDelegate)
+		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab ="), mockParserDelegate)
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
