@@ -63,6 +63,29 @@ func (p *Parser) acceptSymbols(r []byte) {
 	}
 }
 
+func (p *Parser) readRune() (rune, error) {
+	if r, _, err := p.rb.ReadRune(); err != nil {
+		return 0, err
+	} else {
+		if r == 0x0a {
+			p.pos = 1
+			p.line++
+		} else {
+			p.pos++
+		}
+		return r, nil
+	}
+}
+
+func (p *Parser) unreadRune(r rune) {
+	if r == 0x0a {
+		p.line--
+	} else {
+		p.pos--
+	}
+	_ = p.rb.UnreadRune()
+}
+
 func (p *Parser) PushNS(attributes []api.NSAttribute) {
 	var prefixes []string
 	for _, attr := range attributes {

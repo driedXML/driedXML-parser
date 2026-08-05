@@ -12,5 +12,6 @@ const CommentEnd = "-->"
 const CommentEndLength = len(CommentEnd)
 
 const StartElement = "<"
+const StartElementLength = len(StartElement)
 
 const MaxTokenSize = 1000

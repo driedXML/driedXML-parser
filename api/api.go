@@ -53,7 +53,11 @@ type EndElement struct {
 }
 
 type EmptyElement struct {
-	StartElement
+	Position
+	ElementName          ElementName
+	NSAttributes         []NSAttribute
+	PrefixAttributes     []PrefixAttribute
+	UnPrefixedAttributes []UnPrefixedAttribute
 }
 
 // Token - any type of DriedXMLDecl Comment CDStart CDEnd CData Reference CharData WhiteSpace StartElement EndElement EmptyElement

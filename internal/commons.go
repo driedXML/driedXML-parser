@@ -11,5 +11,5 @@ func isNameStartChar(r rune) bool {
 }
 
 func isNameChar(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || r == '.' || r == '-'
+	return isNameStartChar(r) || '0' <= r && r <= '9' || r == '_' || r == '.' || r == '-'
 }
