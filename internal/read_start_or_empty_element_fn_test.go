@@ -33,7 +33,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 	t.Run("element name is read", func(t *testing.T) {
 		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   ="), mockParserDelegate)
+		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   >"), mockParserDelegate)
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -47,6 +47,27 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 		tok := <-tokChan
 		se, ok := tok.(api.StartElement)
 		require.Truef(t, ok, "expected StartElement, got %T", tok)
+
+		require.Equalf(t, se.ElementName.LocalPart, "ab", "unexpected element name")
+		require.Equalf(t, se.ElementName.Prefix, "abs", "unexpected prefix")
+	})
+
+	t.Run("empty element is read", func(t *testing.T) {
+		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
+		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   />"), mockParserDelegate)
+
+		tokChan := make(chan api.Token, 1)
+		errorChan := make(chan error, 1)
+
+		ctx := context.Background()
+
+		internal.ReadStartOrEmptyElement(ctx, parser, tokChan, errorChan)
+		require.Empty(t, errorChan)
+		require.NotEmpty(t, tokChan)
+
+		tok := <-tokChan
+		se, ok := tok.(api.EmptyElement)
+		require.Truef(t, ok, "expected EmptyElement, got %T", tok)
 
 		require.Equalf(t, se.ElementName.LocalPart, "ab", "unexpected element name")
 		require.Equalf(t, se.ElementName.Prefix, "abs", "unexpected prefix")

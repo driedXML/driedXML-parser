@@ -31,8 +31,55 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 		return false
 	}
 
-	if !readSpace(ctx, p, errorChan, true) {
-		return false
+	if !readTail(ctx, p, elementContent, errorChan) {
+
+	LOOP:
+		for {
+			if !readSpace(ctx, p, errorChan, true) {
+				return false
+			}
+			// TODO read attributes
+
+			next, err := p.rb.Peek(1)
+			pos := api.Position{
+				Line:   p.line,
+				Column: p.pos,
+			}
+			if err != nil {
+
+				var resultErr error
+				if err == io.EOF {
+					resultErr = fmt.Errorf("%w near ther position %v", ErrEOFParsing,
+						pos)
+				} else {
+					resultErr = fmt.Errorf("%w '%s' near ther position %v", ErrReading,
+						err.Error(),
+						pos)
+				}
+				select {
+				case <-ctx.Done():
+				case errorChan <- resultErr:
+				}
+				return false
+			}
+
+			nextByte := next[0]
+
+			switch {
+			case isSpace(nextByte):
+				readSpace(ctx, p, errorChan, true)
+			case nextByte == '/' || nextByte == '>':
+				readTail(ctx, p, elementContent, errorChan)
+				break LOOP
+			default:
+				select {
+				case <-ctx.Done():
+				case errorChan <- fmt.Errorf("%w '%s' near the position %v", ErrUnexpectedSymbol,
+					string(next), pos):
+				}
+				return false
+			}
+		}
 	}
 
 	token := elementContent.build()
@@ -43,6 +90,44 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 	case tokChan <- token:
 	}
 	return true
+}
+
+func readTail(ctx context.Context, p *Parser, content *startElementContent, errorChan chan<- error) bool {
+	pos := api.Position{
+		Line:   p.line,
+		Column: p.pos,
+	}
+
+	next, err := p.rb.Peek(2)
+	if len(next) == 0 && err != nil {
+		var resultErr error
+		if err == io.EOF {
+			resultErr = fmt.Errorf("%w near ther position %v", ErrEOFParsing,
+				pos)
+		} else {
+			resultErr = fmt.Errorf("%w '%s' near ther position %v", ErrReading,
+				err.Error(),
+				pos)
+		}
+		select {
+		case <-ctx.Done():
+		case errorChan <- resultErr:
+		}
+		return false
+	}
+	nextStr := string(next)
+	switch {
+	case nextStr == EmptyElementEnd:
+		p.acceptSymbols(next)
+		content.isEmpty = true
+		return true
+	case strings.HasPrefix(nextStr, StartElementEnd):
+		p.acceptSymbols(next[:1])
+		content.isEmpty = false
+		return true
+	default:
+		return false
+	}
 }
 
 func readElementName(ctx context.Context, p *Parser, content *startElementContent, errorChan chan<- error) bool {
