@@ -26,7 +26,7 @@ func TestReadPrologFn(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		internal.ReadProlog(parser, ctx, tokChan, errorChan)
+		internal.ReadProlog(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
@@ -40,7 +40,7 @@ func TestReadPrologFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadProlog(parser, ctx, tokChan, errorChan)
+		internal.ReadProlog(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
 

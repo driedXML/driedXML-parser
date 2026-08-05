@@ -27,10 +27,10 @@ func TestReadMiscFn(t *testing.T) {
 
 		mockParserDelegate.EXPECT().ReadWhiteSpace(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
 			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadWhiteSpace(parser, ctx, tokChan, errorChan)
+				return internal.ReadWhiteSpace(ctx, parser, tokChan, errorChan)
 			}).Times(1)
 
-		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
+		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.True(t, result)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
@@ -56,10 +56,10 @@ func TestReadMiscFn(t *testing.T) {
 
 		mockParserDelegate.EXPECT().ReadComment(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
 			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadComment(parser, ctx, tokChan, errorChan)
+				return internal.ReadComment(ctx, parser, tokChan, errorChan)
 			}).Times(1)
 
-		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
+		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.True(t, result)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
@@ -83,7 +83,7 @@ func TestReadMiscFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
+		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.False(t, result)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
@@ -100,7 +100,7 @@ func TestReadMiscFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
+		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.False(t, result)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
@@ -121,10 +121,10 @@ func TestReadMiscFn(t *testing.T) {
 
 		mockParserDelegate.EXPECT().ReadComment(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
 			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadComment(parser, ctx, tokChan, errorChan)
+				return internal.ReadComment(ctx, parser, tokChan, errorChan)
 			}).Times(repeatCount)
 
-		result := internal.ReadMisc(parser, ctx, tokChan, errorChan)
+		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
 
 		for i := 0; i < repeatCount; i++ {
 			tok := <-tokChan

@@ -27,7 +27,7 @@ func TestReadDocumentFn(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		internal.ReadDocument(parser, ctx, tokChan, errorChan)
+		internal.ReadDocument(ctx, parser, tokChan, errorChan)
 
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
@@ -45,7 +45,7 @@ func TestReadDocumentFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadDocument(parser, ctx, tokChan, errorChan)
+		internal.ReadDocument(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})

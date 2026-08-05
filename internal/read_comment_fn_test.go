@@ -26,7 +26,7 @@ func TestReadCommentFn(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		internal.ReadComment(parser, ctx, tokChan, errorChan)
+		internal.ReadComment(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
@@ -41,7 +41,7 @@ func TestReadCommentFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadComment(parser, ctx, tokChan, errorChan)
+		internal.ReadComment(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
 
@@ -82,7 +82,7 @@ func TestReadCommentFn(t *testing.T) {
 		ctx := context.Background()
 
 		go func() {
-			internal.ReadComment(parser, ctx, tokChan, errorChan)
+			internal.ReadComment(ctx, parser, tokChan, errorChan)
 		}()
 
 		tok := <-tokChan
@@ -113,7 +113,7 @@ func TestReadCommentFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadComment(parser, ctx, tokChan, errorChan)
+		internal.ReadComment(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.NotEmpty(t, errorChan)
 

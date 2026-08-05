@@ -7,7 +7,7 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadMisc(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadMisc(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
 	miscFound := false
 
 LOOP:

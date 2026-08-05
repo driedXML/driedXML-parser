@@ -7,7 +7,7 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadWhiteSpace(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
 
 	select {
 	case <-ctx.Done():

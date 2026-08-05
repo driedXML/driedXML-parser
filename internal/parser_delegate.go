@@ -49,19 +49,19 @@ func (d *delegate) ReadMisc(ctx context.Context, tokChan chan<- api.Token, error
 func createDelegate(p *Parser) ParserDelegate {
 	return &delegate{
 		readDocumentFn: func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-			return ReadDocument(p, ctx, tokChan, errorChan)
+			return ReadDocument(ctx, p, tokChan, errorChan)
 		},
 		readPrologFn: func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-			return ReadProlog(p, ctx, tokChan, errorChan)
+			return ReadProlog(ctx, p, tokChan, errorChan)
 		},
 		readCommentFn: func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-			return ReadComment(p, ctx, tokChan, errorChan)
+			return ReadComment(ctx, p, tokChan, errorChan)
 		},
 		readWhiteSpaceFn: func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-			return ReadWhiteSpace(p, ctx, tokChan, errorChan)
+			return ReadWhiteSpace(ctx, p, tokChan, errorChan)
 		},
 		readMiscFn: func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-			return ReadMisc(p, ctx, tokChan, errorChan)
+			return ReadMisc(ctx, p, tokChan, errorChan)
 		},
 	}
 }

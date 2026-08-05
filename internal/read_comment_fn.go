@@ -15,7 +15,7 @@ const (
 	CommentState3        //	'-->' complete
 )
 
-func ReadComment(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
 	select {
 	case <-ctx.Done():
 		return false

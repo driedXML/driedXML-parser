@@ -6,7 +6,7 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadProlog(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadProlog(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
 	select {
 	case <-ctx.Done():
 		return false

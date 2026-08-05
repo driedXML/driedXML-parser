@@ -26,7 +26,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		internal.ReadStartOrEmptyElement(parser, ctx, tokChan, errorChan)
+		internal.ReadStartOrEmptyElement(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
@@ -40,7 +40,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadStartOrEmptyElement(parser, ctx, tokChan, errorChan)
+		internal.ReadStartOrEmptyElement(ctx, parser, tokChan, errorChan)
 		require.Empty(t, errorChan)
 		require.NotEmpty(t, tokChan)
 
@@ -61,7 +61,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadStartOrEmptyElement(parser, ctx, tokChan, errorChan)
+		internal.ReadStartOrEmptyElement(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, errorChan)
 		require.Empty(t, tokChan)
 

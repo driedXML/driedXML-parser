@@ -26,7 +26,7 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		internal.ReadWhiteSpace(parser, ctx, tokChan, errorChan)
+		internal.ReadWhiteSpace(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
@@ -40,7 +40,7 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 
 		ctx := context.Background()
 
-		internal.ReadWhiteSpace(parser, ctx, tokChan, errorChan)
+		internal.ReadWhiteSpace(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
 
@@ -79,7 +79,7 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 		ctx := context.Background()
 
 		go func() {
-			internal.ReadWhiteSpace(parser, ctx, tokChan, errorChan)
+			internal.ReadWhiteSpace(ctx, parser, tokChan, errorChan)
 		}()
 
 		tok := <-tokChan

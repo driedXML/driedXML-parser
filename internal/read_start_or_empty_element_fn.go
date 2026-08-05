@@ -9,7 +9,7 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
 	select {
 	case <-ctx.Done():
 		return false
@@ -21,17 +21,17 @@ func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.
 		Column: p.pos,
 	}
 
-	if !readStartTag(p, ctx, errorChan) {
+	if !readStartTag(ctx, p, errorChan) {
 		return false
 	}
 
 	elementContent := createStartElementContent(elementStartPos)
 
-	if !readElementName(p, ctx, elementContent, errorChan) {
+	if !readElementName(ctx, p, elementContent, errorChan) {
 		return false
 	}
 
-	if !readSpace(p, ctx, errorChan, true) {
+	if !readSpace(ctx, p, errorChan, true) {
 		return false
 	}
 
@@ -45,7 +45,7 @@ func ReadStartOrEmptyElement(p *Parser, ctx context.Context, tokChan chan<- api.
 	return true
 }
 
-func readElementName(p *Parser, ctx context.Context, content *startElementContent, errorChan chan<- error) bool {
+func readElementName(ctx context.Context, p *Parser, content *startElementContent, errorChan chan<- error) bool {
 
 	var prefix string
 	var localPart string
@@ -102,7 +102,7 @@ func readElementName(p *Parser, ctx context.Context, content *startElementConten
 	return true
 }
 
-func readSpace(p *Parser, ctx context.Context, errorChan chan<- error, requred bool) bool {
+func readSpace(ctx context.Context, p *Parser, errorChan chan<- error, requred bool) bool {
 	var found bool
 	for {
 		if r, err := p.readRune(); err != nil {
@@ -224,7 +224,7 @@ func createStartElementContent(pos api.Position) *startElementContent {
 	}
 }
 
-func readStartTag(p *Parser, ctx context.Context, errorChan chan<- error) bool {
+func readStartTag(ctx context.Context, p *Parser, errorChan chan<- error) bool {
 	bytes, err := p.rb.Peek(StartElementLength)
 	pos := api.Position{
 		Line:   p.line,
