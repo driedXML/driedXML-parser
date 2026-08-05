@@ -8,34 +8,35 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadDocument(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadDocument(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 	select {
 	case <-ctx.Done():
-		return false
+		return
 	default:
 	}
-	p.parserDelegate.ReadProlog(ctx, tokChan, errorChan)
 
-	found := false
+	bytes, _ := p.rb.Peek(DriedXMLDeclLength)
+	if string(bytes) == DriedXMLDecl {
+		ReadProlog(ctx, p, tokChan, errorChan)
+	}
 
 	for {
-		p.parserDelegate.ReadMisc(ctx, tokChan, errorChan)
+		ReadMisc(ctx, p, tokChan, errorChan)
 
 		if content, err := p.rb.Peek(1); err == io.EOF {
 			break
 		} else {
 			select {
 			case <-ctx.Done():
-				return false
+				return
 			case errorChan <- fmt.Errorf("%w '%s' at position %v", ErrUnexpectedSymbol,
 				string(content),
 				api.Position{
 					Line:   p.line,
 					Column: p.pos,
 				}):
-				return found
+				return
 			}
 		}
 	}
-	return found
 }

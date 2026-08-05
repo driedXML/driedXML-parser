@@ -7,11 +7,11 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 
 	select {
 	case <-ctx.Done():
-		return false
+		return
 	default:
 	}
 
@@ -25,7 +25,6 @@ func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, er
 		Column: p.pos,
 	}
 
-	found := false
 	for {
 		stringBld.Reset()
 		for counter = 0; counter < MaxTokenSize; counter++ {
@@ -40,14 +39,13 @@ func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, er
 		if counter != 0 {
 			select {
 			case <-ctx.Done():
-				return false
+				return
 			case tokChan <- api.WhiteSpace{
 				Position: position,
 				Value:    stringBld.String(),
 			}:
-				found = true
 				if counter != MaxTokenSize {
-					return found
+					return
 				}
 				position = api.Position{
 					Line:   p.line,
@@ -56,7 +54,7 @@ func ReadWhiteSpace(ctx context.Context, p *Parser, tokChan chan<- api.Token, er
 				continue
 			}
 		} else {
-			return found
+			return
 		}
 	}
 }

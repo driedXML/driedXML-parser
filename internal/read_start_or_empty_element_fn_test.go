@@ -7,18 +7,13 @@ import (
 
 	"github.com/driedxml/parser/api"
 	"github.com/driedxml/parser/internal"
-	"github.com/driedxml/parser/internal/mocks"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestReadStartOrEmptyElement(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	t.Run("ctx is cancelled", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader(""), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(""))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -32,8 +27,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 	})
 
 	t.Run("element name is read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   >"), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("<abs:ab   >"))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -53,8 +47,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 	})
 
 	t.Run("empty element is read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   />"), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("<abs:ab   />"))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -74,8 +67,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 	})
 
 	t.Run("element name is wrong", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs1 "), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("<abs1 "))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)

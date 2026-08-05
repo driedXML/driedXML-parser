@@ -7,18 +7,13 @@ import (
 
 	"github.com/driedxml/parser/api"
 	"github.com/driedxml/parser/internal"
-	"github.com/driedxml/parser/internal/mocks"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestReadCommentFn(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	t.Run("ctx is cancelled", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader(""), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(""))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -32,9 +27,8 @@ func TestReadCommentFn(t *testing.T) {
 	})
 
 	t.Run("comment read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := "<!--comment-asdas--c-->"
-		parser := internal.NewParserDelegate(strings.NewReader(value), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(value))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -54,7 +48,6 @@ func TestReadCommentFn(t *testing.T) {
 	})
 
 	t.Run("long comment read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 
 		var sb1 strings.Builder
 		sb1.WriteString("<!--")
@@ -72,9 +65,9 @@ func TestReadCommentFn(t *testing.T) {
 		sb2.WriteString("-->")
 		sb2String := sb2.String()
 
-		parser := internal.NewParserDelegate(strings.NewReader(
+		parser := internal.NewParser(strings.NewReader(
 			strings.Join([]string{sb1String, sb2String}, ""),
-		), mockParserDelegate)
+		))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -104,9 +97,8 @@ func TestReadCommentFn(t *testing.T) {
 	})
 
 	t.Run("comment unexpected eof", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := "<!--comment-asdas--c--"
-		parser := internal.NewParserDelegate(strings.NewReader(value), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(value))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)

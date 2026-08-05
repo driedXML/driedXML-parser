@@ -9,10 +9,10 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 	select {
 	case <-ctx.Done():
-		return false
+		return
 	default:
 	}
 
@@ -22,13 +22,13 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 	}
 
 	if !readStartTag(ctx, p, errorChan) {
-		return false
+		return
 	}
 
 	elementContent := createStartElementContent(elementStartPos)
 
 	if !readElementName(ctx, p, elementContent, errorChan) {
-		return false
+		return
 	}
 
 	if !readTail(ctx, p, elementContent, errorChan) {
@@ -36,7 +36,7 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 	LOOP:
 		for {
 			if !readSpace(ctx, p, errorChan, true) {
-				return false
+				return
 			}
 			// TODO read attributes
 
@@ -60,7 +60,7 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 				case <-ctx.Done():
 				case errorChan <- resultErr:
 				}
-				return false
+				return
 			}
 
 			nextByte := next[0]
@@ -77,7 +77,7 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 				case errorChan <- fmt.Errorf("%w '%s' near the position %v", ErrUnexpectedSymbol,
 					string(next), pos):
 				}
-				return false
+				return
 			}
 		}
 	}
@@ -86,10 +86,8 @@ func ReadStartOrEmptyElement(ctx context.Context, p *Parser, tokChan chan<- api.
 
 	select {
 	case <-ctx.Done():
-		return false
 	case tokChan <- token:
 	}
-	return true
 }
 
 func readTail(ctx context.Context, p *Parser, content *startElementContent, errorChan chan<- error) bool {

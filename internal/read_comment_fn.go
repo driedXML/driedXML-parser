@@ -15,18 +15,25 @@ const (
 	CommentState3        //	'-->' complete
 )
 
-func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 	select {
 	case <-ctx.Done():
-		return false
+		return
 	default:
 	}
 
-	found := false
-
 	bytes, _ := p.rb.Peek(CommentStartLength)
 	if CommentStart != string(bytes) {
-		return found
+		select {
+		case <-ctx.Done():
+		case errorChan <- fmt.Errorf("%w '%s' at position %v", ErrUnexpectedSymbols,
+			string(bytes),
+			api.Position{
+				Line:   p.line,
+				Column: p.pos,
+			}):
+		}
+		return
 	}
 	_, _ = p.rb.Discard(CommentStartLength)
 
@@ -46,13 +53,13 @@ func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, error
 			if r, err := p.rb.Peek(1); err != nil {
 				select {
 				case <-ctx.Done():
-					return false
+
 				case errorChan <- fmt.Errorf("%w at position %v", ErrEOFParsing, api.Position{
 					Line:   p.line,
 					Column: p.pos,
 				}):
-					return found
 				}
+				return
 			} else {
 				commentContext.WriteByte(r[0])
 				p.acceptSymbols(r)
@@ -65,14 +72,12 @@ func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, error
 
 		select {
 		case <-ctx.Done():
-			return false
 		case tokChan <- api.Comment{
 			Position: position,
 			Value:    commentContext.String(),
 		}:
-			found = true
 			if state == CommentState3 {
-				return found
+				return
 			}
 			position = api.Position{
 				Line:   p.line,
@@ -82,6 +87,7 @@ func ReadComment(ctx context.Context, p *Parser, tokChan chan<- api.Token, error
 			tokenSize = 0
 			continue
 		}
+		return
 	}
 }
 

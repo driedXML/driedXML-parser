@@ -7,31 +7,20 @@ import (
 
 	"github.com/driedxml/parser/api"
 	"github.com/driedxml/parser/internal"
-	"github.com/driedxml/parser/internal/mocks"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestReadMiscFn(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	t.Run("whiteSpaceReadFn invoked", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("     \n\t\r   \t\n"), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("     \n\t\r   \t\n"))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
 
-		mockParserDelegate.EXPECT().ReadWhiteSpace(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
-			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadWhiteSpace(ctx, parser, tokChan, errorChan)
-			}).Times(1)
-
-		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
-		require.True(t, result)
+		internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
 
@@ -44,23 +33,16 @@ func TestReadMiscFn(t *testing.T) {
 	})
 
 	t.Run("commentReadFn invoked", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := "<!--comment-asdas--c-->"
 
-		parser := internal.NewParserDelegate(strings.NewReader(value), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(value))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
 
-		mockParserDelegate.EXPECT().ReadComment(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
-			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadComment(ctx, parser, tokChan, errorChan)
-			}).Times(1)
-
-		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
-		require.True(t, result)
+		internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.NotEmpty(t, tokChan)
 		tok := <-tokChan
 
@@ -73,58 +55,48 @@ func TestReadMiscFn(t *testing.T) {
 	})
 
 	t.Run("misc not found", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := "a"
 
-		parser := internal.NewParserDelegate(strings.NewReader(value), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(value))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
 
-		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
-		require.False(t, result)
+		internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
 
 	t.Run("eof", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := ""
 
-		parser := internal.NewParserDelegate(strings.NewReader(value), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(value))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
 
-		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
-		require.False(t, result)
+		internal.ReadMisc(ctx, parser, tokChan, errorChan)
 		require.Empty(t, tokChan)
 		require.Empty(t, errorChan)
 	})
 
 	t.Run("commentReadFn invoked 2", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 		value := "<!--comment-aasdasd sdas--c-->"
 
 		repeatCount := 2
 
-		parser := internal.NewParserDelegate(strings.NewReader(strings.Repeat(value, repeatCount)), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(strings.Repeat(value, repeatCount)))
 
 		tokChan := make(chan api.Token, repeatCount)
 		errorChan := make(chan error, 1)
 
 		ctx := context.Background()
 
-		mockParserDelegate.EXPECT().ReadComment(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
-			func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool {
-				return internal.ReadComment(ctx, parser, tokChan, errorChan)
-			}).Times(repeatCount)
-
-		result := internal.ReadMisc(ctx, parser, tokChan, errorChan)
+		internal.ReadMisc(ctx, parser, tokChan, errorChan)
 
 		for i := 0; i < repeatCount; i++ {
 			tok := <-tokChan
@@ -135,7 +107,6 @@ func TestReadMiscFn(t *testing.T) {
 			require.Equalf(t, ws.Line, 1, "unexpected line value")
 		}
 
-		require.True(t, result)
 		require.Empty(t, errorChan)
 	})
 }

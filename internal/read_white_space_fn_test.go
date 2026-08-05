@@ -7,18 +7,13 @@ import (
 
 	"github.com/driedxml/parser/api"
 	"github.com/driedxml/parser/internal"
-	"github.com/driedxml/parser/internal/mocks"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestReadWhiteSpaceFn(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	t.Run("ctx is cancelled", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader(""), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(""))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -32,8 +27,7 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 	})
 
 	t.Run("white space read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("     \n\t\r   \t\n"), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("     \n\t\r   \t\n"))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -53,7 +47,6 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 	})
 
 	t.Run("long white space read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
 
 		var sb1 strings.Builder
 		for i := 0; i < 999; i++ {
@@ -69,9 +62,7 @@ func TestReadWhiteSpaceFn(t *testing.T) {
 		sb2.WriteByte('\n')
 		sb2String := sb2.String()
 
-		parser := internal.NewParserDelegate(strings.NewReader(
-			strings.Join([]string{sb1String, sb2String}, ""),
-		), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(strings.Join([]string{sb1String, sb2String}, "")))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)

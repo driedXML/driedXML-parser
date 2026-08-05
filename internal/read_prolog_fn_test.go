@@ -7,18 +7,12 @@ import (
 
 	"github.com/driedxml/parser/api"
 	"github.com/driedxml/parser/internal"
-	"github.com/driedxml/parser/internal/mocks"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
 )
 
 func TestReadPrologFn(t *testing.T) {
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
-
 	t.Run("ctx is cancelled", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader(""), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader(""))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -32,8 +26,7 @@ func TestReadPrologFn(t *testing.T) {
 	})
 
 	t.Run("prolog read", func(t *testing.T) {
-		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<?drxml?>"), mockParserDelegate)
+		parser := internal.NewParser(strings.NewReader("<?drxml?>"))
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)

@@ -7,27 +7,22 @@ import (
 	"github.com/driedxml/parser/api"
 )
 
-func ReadMisc(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
-	miscFound := false
+func ReadMisc(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 
 LOOP:
 	for {
-		bytes, err := p.rb.Peek(1)
+		bytes, err := p.rb.Peek(CommentStartLength)
 		if len(bytes) == 0 && err == io.EOF {
 			break
 		}
 		content := string(bytes)
 		switch {
-		case content == StartElement:
-			commentFound := p.parserDelegate.ReadComment(ctx, tokChan, errorChan)
-			miscFound = miscFound || commentFound
+		case content == CommentStart:
+			ReadComment(ctx, p, tokChan, errorChan)
 		case isSpace(content[0]):
-			whiteSpaceFound := p.parserDelegate.ReadWhiteSpace(ctx, tokChan, errorChan)
-			miscFound = miscFound || whiteSpaceFound
+			ReadWhiteSpace(ctx, p, tokChan, errorChan)
 		default:
 			break LOOP
 		}
 	}
-
-	return miscFound
 }

@@ -2,35 +2,44 @@ package internal
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/driedxml/parser/api"
 )
 
-func ReadProlog(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) bool {
+func ReadProlog(ctx context.Context, p *Parser, tokChan chan<- api.Token, errorChan chan<- error) {
 	select {
 	case <-ctx.Done():
-		return false
+		return
 	default:
 	}
 
-	found := false
 	bytes, _ := p.rb.Peek(DriedXMLDeclLength)
-	if DriedXMLDecl == string(bytes) {
-		_, _ = p.rb.Discard(DriedXMLDeclLength)
 
-		token := api.DriedXMLDecl{
-			Position: api.Position{
-				Line:   p.line,
-				Column: p.pos,
-			},
-		}
-		p.pos += DriedXMLDeclLength
+	if DriedXMLDecl != string(bytes) {
 		select {
 		case <-ctx.Done():
-			return false
-		case tokChan <- token:
-			found = true
+		case errorChan <- fmt.Errorf("%w '%s' at position %v", ErrUnexpectedSymbols,
+			string(bytes),
+			api.Position{
+				Line:   p.line,
+				Column: p.pos,
+			}):
 		}
+		return
 	}
-	return found
+
+	_, _ = p.rb.Discard(DriedXMLDeclLength)
+
+	token := api.DriedXMLDecl{
+		Position: api.Position{
+			Line:   p.line,
+			Column: p.pos,
+		},
+	}
+	p.pos += DriedXMLDeclLength
+	select {
+	case <-ctx.Done():
+	case tokChan <- token:
+	}
 }

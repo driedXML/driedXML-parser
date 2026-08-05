@@ -12,14 +12,6 @@ import (
 
 func NewParser(r io.Reader) *Parser {
 	parser := createParser(r)
-	parserDelegate := createDelegate(parser)
-	parser.parserDelegate = parserDelegate
-	return parser
-}
-
-func NewParserDelegate(r io.Reader, parserDelegate ParserDelegate) *Parser {
-	parser := createParser(r)
-	parser.parserDelegate = parserDelegate
 	return parser
 }
 
@@ -36,19 +28,18 @@ func createParser(r io.Reader) *Parser {
 	return parser
 }
 
-type ProcessingFn func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) bool
+type ProcessingFn func(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error)
 
 type Parser struct {
-	rb             *bufio.Reader
-	nsMap          map[string]utils.Stack // stack string
-	defPrefix      utils.Stack            // stack []string
-	parserDelegate ParserDelegate
-	pos            int
-	line           int
+	rb        *bufio.Reader
+	nsMap     map[string]utils.Stack // stack string
+	defPrefix utils.Stack            // stack []string
+	pos       int
+	line      int
 }
 
 func (p *Parser) Run(ctx context.Context, tokChan chan<- api.Token, errorChan chan<- error) {
-	p.parserDelegate.ReadDocument(ctx, tokChan, errorChan)
+	ReadDocument(ctx, p, tokChan, errorChan)
 }
 
 func (p *Parser) acceptSymbols(r []byte) {
