@@ -33,7 +33,7 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 	t.Run("element name is read", func(t *testing.T) {
 		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
-		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab ="), mockParserDelegate)
+		parser := internal.NewParserDelegate(strings.NewReader("<abs:ab   ="), mockParserDelegate)
 
 		tokChan := make(chan api.Token, 1)
 		errorChan := make(chan error, 1)
@@ -50,5 +50,22 @@ func TestReadStartOrEmptyElement(t *testing.T) {
 
 		require.Equalf(t, se.ElementName.LocalPart, "ab", "unexpected element name")
 		require.Equalf(t, se.ElementName.Prefix, "abs", "unexpected prefix")
+	})
+
+	t.Run("element name is wrong", func(t *testing.T) {
+		mockParserDelegate := mocks.NewMockParserDelegate(ctrl)
+		parser := internal.NewParserDelegate(strings.NewReader("<abs1 "), mockParserDelegate)
+
+		tokChan := make(chan api.Token, 1)
+		errorChan := make(chan error, 1)
+
+		ctx := context.Background()
+
+		internal.ReadStartOrEmptyElement(parser, ctx, tokChan, errorChan)
+		require.NotEmpty(t, errorChan)
+		require.Empty(t, tokChan)
+
+		err := <-errorChan
+		require.ErrorIsf(t, err, internal.ErrUnexpectedSymbol, "expected ErrUnexpectedSymbol %T", err)
 	})
 }
